@@ -1,0 +1,176 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b2b">
+<title>تبيّن | TABAYYUN AI</title>
+<style>
+:root {
+  --bg:#0b1220;
+  --panel:#121e30;
+  --panel2:#19283d;
+  --gold:#d9b66f;
+  --text:#f2f5fa;
+  --muted:#9cabc0;
+  --line:#26374d;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Tahoma,Arial,sans-serif;line-height:1.8;
+}
+header{
+  position:sticky;top:0;z-index:10;
+  background:#101b2bf2;border-bottom:1px solid var(--line);
+  padding:14px 5%;display:flex;justify-content:space-between;
+  align-items:center;gap:15px;flex-wrap:wrap;
+}
+.logo{font-size:23px;font-weight:bold;color:var(--gold)}
+.logo small{display:block;font-size:10px;color:var(--muted);letter-spacing:2px}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+button{
+  cursor:pointer;border:1px solid var(--line);border-radius:9px;
+  padding:9px 14px;background:var(--panel2);color:var(--text);
+  font:inherit;
+}
+button:hover,.active{border-color:var(--gold);color:var(--gold)}
+main{max-width:1100px;margin:auto;padding:28px 18px}
+.hero{
+  padding:35px 25px;border:1px solid var(--line);
+  border-radius:18px;background:linear-gradient(135deg,#172941,#101827);
+}
+.tag{color:var(--gold);font-size:13px}
+h1{font-size:clamp(27px,5vw,43px);line-height:1.4;margin:12px 0}
+p{color:var(--muted)}
+.section{margin-top:35px}
+.section h2{font-size:21px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:13px;padding:17px;
+}
+.card h3{font-size:16px;margin:8px 0}
+.meta{font-size:12px;color:var(--gold)}
+input,textarea{
+  width:100%;padding:14px;background:#0b1524;
+  border:1px solid var(--line);border-radius:10px;
+  color:white;font:inherit;margin:8px 0;
+}
+textarea{min-height:150px;resize:vertical}
+.primary{background:#b18b48;color:#111;border:0;font-weight:bold}
+.result{white-space:pre-wrap;color:#e4eaf2}
+footer{text-align:center;padding:30px;color:var(--muted);border-top:1px solid var(--line);margin-top:50px}
+.view{display:none}
+.view.show{display:block}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">تبيّن <small>TABAYYUN AI</small></div>
+  <nav>
+    <button onclick="showView('home')">الرئيسية</button>
+    <button onclick="showView('events')">الأحداث</button>
+    <button onclick="showView('history')">ذاكرة التاريخ</button>
+    <button onclick="showView('analysis')">مختبر التحليل</button>
+  </nav>
+</header>
+
+<main>
+<section id="home" class="view show">
+  <div class="hero">
+    <div class="tag">منصة التحقق والتحليل السياسي والاقتصادي الدولية</div>
+    <h1>افهم الحدث.<br>تحقق من الدليل.</h1>
+    <p>منصة تساعدك على فهم الأخبار والتصريحات، وفحص الأدلة، ومقارنة الروايات، واستكشاف السيناريوهات المحتملة.</p>
+    <button class="primary" onclick="showView('analysis')">ابدأ التحقق والتحليل</button>
+  </div>
+  <div class="section">
+    <h2>ماذا يقدم تبيّن؟</h2>
+    <div class="grid">
+      <div class="card"><div class="meta">01 / التحقق</div><h3>فحص الادعاءات</h3><p>مقارنة التصريحات بالوثائق والمصادر الأصلية.</p></div>
+      <div class="card"><div class="meta">02 / الرصد</div><h3>متابعة العالم</h3><p>رصد الأحداث السياسية والاقتصادية الدولية.</p></div>
+      <div class="card"><div class="meta">03 / التحليل</div><h3>فهم ما وراء الحدث</h3><p>شرح الخلفيات والمصالح والاعتراضات.</p></div>
+      <div class="card"><div class="meta">04 / المستقبل</div><h3>السيناريوهات</h3><p>دراسة المسارات المحتملة وشروط تحققها.</p></div>
+    </div>
+  </div>
+  <div class="section">
+    <h2>أبرز الأحداث</h2>
+    <div id="homeEvents" class="grid">
+      <div class="card"><p>سيظهر موجز الأحداث بعد ربط مصادر الأخبار الموثوقة.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="events" class="view">
+  <h2>موجز الأحداث العالمية</h2>
+  <p>الأحداث السياسية والاقتصادية مرتبة بحسب تاريخ النشر.</p>
+  <div id="eventsList" class="grid">
+    <div class="card">لم يتم ربط مصدر الأخبار بعد. لن نعرض أخبارًا مختلقة.</div>
+  </div>
+</section>
+
+<section id="history" class="view">
+  <h2>ذاكرة التاريخ</h2>
+  <p>ابحث عن حدث سياسي أو اقتصادي، أو استكشف ما وقع في تاريخ معين.</p>
+  <input id="historyDate" type="date">
+  <input id="historySearch" placeholder="اسم الحدث أو الدولة أو الشخصية">
+  <button class="primary" onclick="searchHistory()">بحث في الأرشيف</button>
+  <div id="historyResult" class="card result">سيُربط هذا القسم بقاعدة بيانات الأحداث التاريخية.</div>
+</section>
+
+<section id="analysis" class="view">
+  <div class="hero">
+    <div class="tag">TABAYYUN INTELLIGENCE LAB</div>
+    <h1>مختبر التحقق والتحليل</h1>
+    <p>أدخل خبرًا أو تصريحًا أو ادعاءً سياسيًا أو اقتصاديًا لفحصه.</p>
+  </div>
+  <div class="section card">
+    <label for="claim">النص أو الادعاء</label>
+    <textarea id="claim" placeholder="الصق الخبر أو التصريح هنا..."></textarea>
+    <label for="sourceUrl">رابط الخبر الأصلي (اختياري)</label>
+    <input id="sourceUrl" type="url" placeholder="https://example.com/news">
+    <button class="primary" onclick="analyzeClaim()">تحليل الادعاء</button>
+    <div id="analysisResult" class="result section"></div>
+  </div>
+  <div class="section card">
+    <h2>منهجية التقييم</h2>
+    <p>مؤيد بالأدلة — متناقض مع الأدلة — صحيح جزئيًا — مضلل سياقيًا — غير محسوم.</p>
+    <p>كل نتيجة يجب أن تميز بين الوقائع المثبتة والاستنتاجات والافتراضات.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  TABAYYUN AI · لا تصدّق الخبر.. تحقّق من الدليل.
+  <br>منصة مستقلة للتحقق والتحليل السياسي والاقتصادي.
+</footer>
+
+<script>
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('show'));
+  document.getElementById(id).classList.add('show');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function searchHistory(){
+  const date=document.getElementById('historyDate').value;
+  const query=document.getElementById('historySearch').value.trim();
+  document.getElementById('historyResult').textContent=
+    'سيتم البحث في الأرشيف عند ربط قاعدة البيانات. التاريخ: '+
+    (date||'غير محدد')+' | موضوع البحث: '+(query||'غير محدد');
+}
+
+async function analyzeClaim(){
+  const claim=document.getElementById('claim').value.trim();
+  const url=document.getElementById('sourceUrl').value.trim();
+  const result=document.getElementById('analysisResult');
+  if(!claim){
+    result.textContent='يرجى إدخال نص الادعاء أولاً.';
+    return;
+  }
+  result.textContent='واجهة التحليل جاهزة، لكن محرك التحقق لم يُربط بعد. لن نصدر حكمًا دون أدلة ومصادر فعلية.';
+}
+</script>
+</body>
+</html>
