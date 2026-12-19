@@ -1548,7 +1548,7 @@ async function handleRequest(request, env, ctx) {
 
     return latestNews(request);
   }
-
+  
   if (path === "/analyze" || path === "/verify") {
     if (method !== "POST") {
       return errorResponse("Method not allowed.", 405);
@@ -1584,15 +1584,12 @@ async function handleRequest(request, env, ctx) {
   }, 404);
 }
 
-
 /* =========================================================
    19. CLOUDFLARE WORKER ENTRY POINT
 ========================================================= */
 
 export default {
   async fetch(request, env, ctx) {
-    const requestId = getRequestId();
-
     try {
       const response = await handleRequest(
         request,
@@ -1600,4 +1597,29 @@ export default {
         ctx
       );
 
-      const headers = new Headers(response.header
+      const headers = new Headers(response.headers);
+
+      headers.set("X-Content-Type-Options", "nosniff");
+      headers.set("X-Frame-Options", "DENY");
+      headers.set("Referrer-Policy", "no-referrer");
+
+      return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers
+      });
+    } catch (error) {
+      console.error("Worker error:", error);
+
+      return json({
+        ok: false,
+        service: CONFIG.NAME,
+        version: CONFIG.VERSION,
+        error: "حدث خطأ داخلي في الخادم."
+      }, 500);
+    }
+  }
+};
+
+
+  
