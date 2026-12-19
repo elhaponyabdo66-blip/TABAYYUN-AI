@@ -4,8 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1423">
-<meta name="description" content="TABAYYUN AI منصة دولية للتحقق من الأخبار السياسية والاقتصادية وتحليل الأحداث والوثائق.">
+<meta name="theme-color" content="#091321">
+<meta name="description" content="تبيّن TABAYYUN AI - منصة ذكية للأخبار والتحقق والتحليل السياسي والاقتصادي.">
 <title>تبيّن | TABAYYUN AI</title>
 
 <style>
@@ -13,33 +13,38 @@
   --bg:#091321;
   --surface:#101e30;
   --surface2:#17283d;
+  --surface3:#0c1929;
   --gold:#d8b56e;
   --text:#f2f5f9;
   --muted:#a2afc0;
   --border:#263a52;
   --green:#5ac49a;
   --red:#e47d7d;
+  --blue:#78aee8;
+  --radius:18px;
 }
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{
   margin:0;
   background:var(--bg);
   color:var(--text);
   font-family:Tahoma,Arial,sans-serif;
-  line-height:1.8;
+  line-height:1.85;
 }
 button,input,textarea{font:inherit}
 button{cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+a{color:var(--gold)}
 header{
   position:sticky;
   top:0;
-  z-index:20;
+  z-index:30;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:15px;
-  flex-wrap:wrap;
-  padding:13px 5%;
+  gap:14px;
+  padding:12px 5%;
   background:#0d1929f5;
   border-bottom:1px solid var(--border);
   backdrop-filter:blur(15px);
@@ -48,6 +53,7 @@ header{
   color:var(--gold);
   font-size:25px;
   font-weight:bold;
+  line-height:1.2;
 }
 .logo small{
   display:block;
@@ -55,113 +61,103 @@ header{
   color:var(--muted);
   letter-spacing:3px;
 }
-nav{
-  display:flex;
-  flex-wrap:wrap;
-  gap:7px;
-}
+nav{display:flex;flex-wrap:wrap;gap:7px}
 nav button,.secondary{
   background:var(--surface2);
   color:var(--text);
   border:1px solid var(--border);
   padding:8px 13px;
-  border-radius:9px;
+  border-radius:10px;
 }
-nav button:hover,nav button.active{
+nav button.active,nav button:hover{
   color:var(--gold);
   border-color:var(--gold);
 }
 main{
-  max-width:1180px;
+  width:min(1120px,100%);
   margin:auto;
-  padding:28px 18px;
+  padding:25px 16px 45px;
 }
 .view{display:none}
 .view.show{display:block}
 .hero{
   position:relative;
   overflow:hidden;
-  padding:42px 30px;
+  padding:34px 25px;
   border:1px solid var(--border);
-  border-radius:19px;
-  background:linear-gradient(130deg,#1a304a,#101a2b 75%);
+  border-radius:22px;
+  background:linear-gradient(135deg,#1a304a,#101a2b 75%);
 }
 .hero:after{
   content:"";
   position:absolute;
-  width:220px;
-  height:220px;
+  width:230px;
+  height:230px;
   border:1px solid #d8b56e25;
   border-radius:50%;
-  left:-70px;
-  top:-100px;
+  left:-90px;
+  top:-120px;
+  pointer-events:none;
 }
 .eyebrow{
   color:var(--gold);
-  font-size:13px;
+  font-size:12px;
   letter-spacing:1px;
 }
 h1{
-  font-size:clamp(29px,5vw,48px);
-  line-height:1.4;
-  margin:12px 0;
+  font-size:clamp(27px,5vw,43px);
+  line-height:1.45;
+  margin:10px 0;
 }
-h2{font-size:22px}
+h2{font-size:21px;margin:0}
 h3{font-size:17px}
 p{color:var(--muted)}
-.section{margin-top:35px}
+.section{margin-top:30px}
 .section-head{
   display:flex;
   justify-content:space-between;
   align-items:center;
-  gap:10px;
+  gap:12px;
   flex-wrap:wrap;
   margin-bottom:15px;
 }
 .grid{
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
-  gap:14px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
+  gap:15px;
 }
 .card{
   background:var(--surface);
   border:1px solid var(--border);
-  border-radius:14px;
+  border-radius:var(--radius);
   padding:18px;
-}
-.card h3{margin:8px 0}
-.meta{
-  color:var(--gold);
-  font-size:12px;
+  min-width:0;
 }
 .primary{
   background:var(--gold);
   color:#101827;
   border:0;
-  border-radius:9px;
-  padding:11px 20px;
+  border-radius:11px;
+  padding:11px 18px;
   font-weight:bold;
 }
 .primary:hover{background:#edcc8c}
+.secondary:hover{border-color:var(--gold);color:var(--gold)}
 input,textarea{
   display:block;
   width:100%;
   background:#0a1524;
   border:1px solid var(--border);
-  border-radius:10px;
+  border-radius:12px;
   color:white;
   padding:13px;
   margin:9px 0 16px;
   outline:none;
 }
 input:focus,textarea:focus{border-color:var(--gold)}
-textarea{min-height:160px;resize:vertical}
+textarea{min-height:130px;resize:vertical}
 label{font-size:14px;color:#dce4ef}
-.result{
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-  color:#e8edf5;
-}
+.meta{color:var(--gold);font-size:12px}
 .status{
   display:inline-block;
   border:1px solid var(--border);
@@ -170,35 +166,242 @@ label{font-size:14px;color:#dce4ef}
   font-size:12px;
   color:var(--green);
 }
-.event-card{min-height:150px}
-.event-card a{
-  color:var(--gold);
-  text-decoration:none;
-}
-.event-card a:hover{text-decoration:underline}
 .empty{
-  padding:22px;
+  padding:24px;
   text-align:center;
   color:var(--muted);
   background:var(--surface);
   border:1px dashed var(--border);
-  border-radius:12px;
+  border-radius:14px;
   grid-column:1/-1;
 }
+.news-card{
+  overflow:hidden;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  transition:transform .2s,border-color .2s;
+}
+.news-card:hover{
+  transform:translateY(-3px);
+  border-color:#8b744c;
+}
+.news-image{
+  display:block;
+  width:100%;
+  aspect-ratio:16/9;
+  object-fit:cover;
+  background:#17283d;
+}
+.news-placeholder{
+  height:145px;
+  display:grid;
+  place-items:center;
+  color:var(--gold);
+  font-size:36px;
+  background:linear-gradient(135deg,#1b3049,#101b2b);
+}
+.news-content{
+  padding:17px;
+  display:flex;
+  flex-direction:column;
+  flex:1;
+}
+.news-category{
+  display:inline-block;
+  align-self:flex-start;
+  background:#d8b56e17;
+  color:var(--gold);
+  border:1px solid #d8b56e35;
+  border-radius:30px;
+  padding:3px 10px;
+  font-size:11px;
+}
+.news-title{
+  font-size:17px;
+  line-height:1.7;
+  margin:11px 0 7px;
+}
+.news-summary{
+  color:var(--muted);
+  font-size:13px;
+  margin:0 0 12px;
+}
+.news-meta{
+  color:#91a1b5;
+  font-size:11px;
+  margin-top:auto;
+  padding-top:10px;
+}
+.news-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:14px;
+}
+.news-actions button,.news-actions a{
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  text-decoration:none;
+  border-radius:9px;
+  padding:8px 12px;
+  font-size:12px;
+}
+.analyze-news{
+  background:var(--gold);
+  color:#101827;
+  border:0;
+  font-weight:bold;
+}
+.read-source{
+  background:var(--surface2);
+  color:var(--text);
+  border:1px solid var(--border);
+}
+.article-analysis{
+  margin-top:13px;
+}
+.result{overflow-wrap:anywhere}
+.analysis-box{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:18px;
+  margin-top:18px;
+}
+.analysis-heading{
+  color:var(--gold);
+  margin:0 0 12px;
+  font-size:18px;
+}
+.analysis-section{
+  padding:13px 0;
+  border-top:1px solid var(--border);
+}
+.analysis-section:first-child{border-top:0}
+.analysis-section h4{
+  margin:0 0 7px;
+  color:#e8d3a5;
+  font-size:14px;
+}
+.analysis-section p{
+  margin:5px 0;
+  color:#d5deea;
+  font-size:14px;
+}
+.analysis-section ul{
+  margin:7px 0;
+  padding-right:22px;
+  color:#d5deea;
+}
+.analysis-section li{margin:5px 0}
+.verdict{
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:14px;
+  background:var(--surface3);
+  margin:10px 0;
+}
+.verdict-label{
+  color:var(--gold);
+  font-weight:bold;
+}
+.source-item{
+  padding:10px 0;
+  border-bottom:1px solid var(--border);
+}
+.source-item:last-child{border-bottom:0}
+.source-item a{
+  display:block;
+  font-size:13px;
+  text-decoration:none;
+}
+.source-item small{color:var(--muted)}
+.chat-panel{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:18px;
+}
+.chat-intro{
+  text-align:center;
+  padding:10px 8px 20px;
+}
+.chat-intro .symbol{
+  display:inline-grid;
+  place-items:center;
+  width:54px;
+  height:54px;
+  border-radius:18px;
+  background:#d8b56e18;
+  color:var(--gold);
+  font-size:25px;
+}
+.chat-intro h2{margin:10px 0}
+.chat-intro p{font-size:13px;margin:5px 0}
+.prompt-chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:10px 0 16px;
+}
+.prompt-chip{
+  background:var(--surface2);
+  border:1px solid var(--border);
+  color:#dce4ef;
+  padding:7px 11px;
+  border-radius:30px;
+  font-size:12px;
+}
+.prompt-chip:hover{border-color:var(--gold);color:var(--gold)}
+#analysisResult:empty{display:none}
+#analysisResult{margin-top:18px}
+.result pre{
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  color:#dce4ef;
+  background:#091321;
+  border:1px solid var(--border);
+  padding:12px;
+  border-radius:10px;
+  direction:auto;
+  text-align:start;
+}
+details{
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:10px;
+  margin-top:12px;
+}
+summary{cursor:pointer;color:var(--gold)}
 footer{
-  margin-top:50px;
-  padding:30px 15px;
+  margin-top:30px;
+  padding:28px 15px;
   text-align:center;
   border-top:1px solid var(--border);
   color:var(--muted);
   font-size:13px;
 }
 .small{font-size:12px}
-@media(max-width:600px){
-  header{justify-content:center}
-  nav{justify-content:center}
-  nav button{font-size:12px;padding:7px 9px}
-  .hero{padding:28px 19px}
+.loading-dot{
+  display:inline-block;
+  width:7px;
+  height:7px;
+  background:var(--gold);
+  border-radius:50%;
+  margin:0 3px;
+  animation:pulse 1s infinite alternate;
+}
+@keyframes pulse{to{opacity:.25;transform:translateY(-3px)}}
+@media(max-width:650px){
+  header{align-items:flex-start;flex-direction:column;padding:12px 15px}
+  nav{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:3px}
+  nav button{white-space:nowrap;font-size:12px;padding:7px 10px}
+  main{padding:18px 12px 35px}
+  .hero{padding:25px 18px}
+  .grid{grid-template-columns:1fr}
+  .chat-panel{padding:13px}
 }
 </style>
 </head>
@@ -213,112 +416,91 @@ footer{
 
   <nav>
     <button class="active" onclick="showView('home',this)">الرئيسية</button>
-    <button onclick="showView('events',this)">الأحداث</button>
+    <button onclick="showView('events',this)">الأخبار</button>
     <button onclick="showView('history',this)">ذاكرة التاريخ</button>
-    <button onclick="showView('analysis',this)">التحقق والتحليل</button>
+    <button onclick="showView('analysis',this)">المحلل الذكي</button>
   </nav>
 </header>
 
 <main>
 
-<!-- الرئيسية -->
 <section id="home" class="view show">
 
   <div class="hero">
-    <div class="eyebrow">منصة دولية مستقلة للتحقق والتحليل</div>
-
-    <h1>
-      لا تكتفِ بمعرفة الخبر.<br>
-      افهم ما وراءه.
-    </h1>
-
+    <div class="eyebrow">TABAYYUN INTELLIGENCE</div>
+    <h1>افهم الخبر.<br>اكتشف ما وراءه.</h1>
     <p>
-      نحلل التصريحات والأحداث السياسية والاقتصادية،
-      ونقارن الروايات بالأدلة والوثائق والمصادر الأصلية.
+      مساعدك الذكي لفهم الأخبار السياسية والاقتصادية،
+      والتحقق من الادعاءات ومقارنة الروايات بالمصادر.
     </p>
+    <button class="primary" onclick="showView('analysis')">
+      ابدأ محادثة تحليلية
+    </button>
+  </div>
 
-    <div style="margin-top:23px">
-      <button class="primary" onclick="showView('analysis')">
-        ابدأ التحقق الآن
-      </button>
+  <div class="section">
+    <div class="section-head">
+      <h2>أبرز الأخبار</h2>
+      <button class="secondary" onclick="loadLatest()">تحديث</button>
+    </div>
+    <div id="homeEvents" class="grid">
+      <div class="empty">جارٍ تحميل الأخبار...</div>
     </div>
   </div>
 
   <div class="section">
     <div class="section-head">
-      <h2>ماذا يحدث في العالم؟</h2>
-      <span class="status">موجز الأحداث</span>
+      <h2>ماذا يستطيع تبيّن أن يفعل؟</h2>
     </div>
-
-    <div id="homeEvents" class="grid">
-      <div class="empty">جارٍ تحميل الأحداث...</div>
-    </div>
-  </div>
-
-  <div class="section">
-    <h2>ماذا يقدم تبيّن؟</h2>
-
     <div class="grid">
       <div class="card">
-        <div class="meta">01 / VERIFICATION</div>
+        <div class="meta">01 / VERIFY</div>
         <h3>التحقق من الادعاءات</h3>
-        <p>فحص الأخبار والتصريحات ومقارنتها بالأدلة والوثائق.</p>
+        <p>فحص التصريحات ومقارنتها بالمعلومات والأدلة المتاحة.</p>
       </div>
-
       <div class="card">
-        <div class="meta">02 / INTELLIGENCE</div>
+        <div class="meta">02 / ANALYZE</div>
         <h3>التحليل السياسي</h3>
-        <p>شرح خلفيات الأحداث والمصالح والمواقف المعلنة.</p>
+        <p>فهم خلفيات الأحداث والأطراف والمواقف المعلنة.</p>
       </div>
-
       <div class="card">
-        <div class="meta">03 / HISTORY</div>
-        <h3>ذاكرة التاريخ</h3>
-        <p>ربط الأحداث بتواريخها وتسلسلها الزمني.</p>
+        <div class="meta">03 / ECONOMY</div>
+        <h3>التحليل الاقتصادي</h3>
+        <p>دراسة الآثار الاقتصادية والأسواق والمصالح.</p>
       </div>
-
       <div class="card">
         <div class="meta">04 / SCENARIOS</div>
-        <h3>السيناريوهات المستقبلية</h3>
-        <p>دراسة الاحتمالات والاعتراضات والمؤشرات التي قد تغير المسار.</p>
+        <h3>السيناريوهات</h3>
+        <p>استعراض الاحتمالات والمؤشرات والقيود.</p>
       </div>
     </div>
   </div>
 
 </section>
 
-<!-- الأحداث -->
 <section id="events" class="view">
-
   <div class="hero">
-    <div class="eyebrow">GLOBAL POLITICAL & ECONOMIC MONITOR</div>
-    <h1>موجز العالم</h1>
-    <p>متابعة الأحداث السياسية والاقتصادية من مصادرها.</p>
+    <div class="eyebrow">GLOBAL NEWS MONITOR</div>
+    <h1>الأخبار والأحداث</h1>
+    <p>تابع التطورات من المصادر الإخبارية المتاحة.</p>
   </div>
 
   <div class="section">
     <div class="section-head">
-      <h2>أحدث الأحداث</h2>
+      <h2>آخر الأخبار</h2>
       <button class="secondary" onclick="loadLatest()">تحديث الأخبار</button>
     </div>
-
     <div id="eventsList" class="grid">
-      <div class="empty">جارٍ تحميل الأحداث...</div>
+      <div class="empty">جارٍ تحميل الأخبار...</div>
     </div>
   </div>
-
 </section>
 
-<!-- ذاكرة التاريخ -->
 <section id="history" class="view">
-
   <div class="hero">
     <div class="eyebrow">HISTORICAL MEMORY</div>
     <h1>ذاكرة التاريخ</h1>
-    <p>
-      لكل حدث تاريخ. ابحث عن تاريخ أو دولة أو شخصية
-      لفهم ما جرى وكيف تطورت الأحداث.
-    </p>
+    <p>ابحث عن حدث أو تاريخ أو دولة لفهم سياقه التاريخي.</p>
   </div>
 
   <div class="section card">
@@ -328,88 +510,63 @@ footer{
     <label for="historySearch">موضوع البحث</label>
     <input id="historySearch" placeholder="اسم الحدث أو الدولة أو الشخصية">
 
-    <button class="primary" onclick="searchHistory()">
-      ابحث في الذاكرة التاريخية
-    </button>
-
+    <button class="primary" onclick="searchHistory()">ابحث في الذاكرة</button>
     <div id="historyResult" class="result section">
-      الأرشيف التاريخي ينتظر ربط قاعدة بياناته.
+      الأرشيف التاريخي غير مربوط بعد بقاعدة بيانات.
     </div>
   </div>
-
 </section>
 
-<!-- مختبر التحليل -->
 <section id="analysis" class="view">
-
   <div class="hero">
-    <div class="eyebrow">TABAYYUN INTELLIGENCE LAB</div>
-    <h1>مختبر التحقق والتحليل</h1>
-    <p>
-      ضع أمامنا تصريحًا أو خبرًا سياسيًا أو اقتصاديًا.
-      سنفحص الادعاء ونبحث عن الأدلة والروايات المتعارضة.
-    </p>
+    <div class="eyebrow">YOUR AI NEWS ANALYST</div>
+    <h1>اسأل تبيّن</h1>
+    <p>اكتب خبراً أو تصريحاً أو سؤالاً سياسياً واقتصادياً لبدء التحليل.</p>
   </div>
 
-  <div class="section card">
+  <div class="section chat-panel">
+    <div class="chat-intro">
+      <div class="symbol">✦</div>
+      <h2>مرحباً بك في تبيّن</h2>
+      <p>ما الخبر الذي تريد فهمه اليوم؟</p>
+    </div>
 
-    <label for="claim">الخبر أو التصريح أو الادعاء</label>
-    <textarea id="claim"
-      placeholder="اكتب الادعاء الذي تريد التحقق منه..."></textarea>
+    <div class="prompt-chips">
+      <button class="prompt-chip" onclick="setPrompt('حلّل آخر التطورات السياسية في ليبيا.')">التطورات في ليبيا</button>
+      <button class="prompt-chip" onclick="setPrompt('حلّل هذا الخبر من الناحية الاقتصادية والسياسية.')">تحليل خبر</button>
+      <button class="prompt-chip" onclick="setPrompt('ما الأدلة التي يجب فحصها للتحقق من هذا الادعاء؟')">التحقق من ادعاء</button>
+    </div>
 
-    <label for="sourceUrl">رابط المصدر الأصلي (اختياري)</label>
-    <input id="sourceUrl" type="url"
-      placeholder="https://example.com/news">
+    <label for="claim">اكتب الخبر أو سؤالك</label>
+    <textarea id="claim" placeholder="اكتب هنا الخبر أو التصريح أو السؤال الذي تريد تحليله..."></textarea>
+
+    <label for="sourceUrl">رابط المصدر (اختياري)</label>
+    <input id="sourceUrl" type="url" placeholder="https://example.com/news">
 
     <button class="primary" id="analyzeButton" onclick="analyzeClaim()">
-      ابدأ التحليل والتحقق
+      ✦ ابدأ التحليل
     </button>
 
-    <div id="analysisResult" class="result section"
-      aria-live="polite"></div>
-
+    <div id="analysisResult" class="result" aria-live="polite"></div>
   </div>
 
   <div class="section">
-    <h2>كيف نقيّم الادعاءات؟</h2>
-
+    <h2>منهجية تبيّن</h2>
     <div class="grid">
       <div class="card">
-        <h3>مؤيد بالأدلة</h3>
-        <p>توجد مصادر موثوقة تدعم الادعاء.</p>
+        <h3>الأدلة المؤيدة</h3>
+        <p>ما المعلومات التي تدعم الادعاء؟</p>
       </div>
-
       <div class="card">
-        <h3>متناقض مع الأدلة</h3>
-        <p>توجد وثائق أو معلومات موثوقة تناقض الادعاء.</p>
+        <h3>الأدلة المعارضة</h3>
+        <p>ما المعلومات التي تناقضه أو تضعفه؟</p>
       </div>
-
       <div class="card">
-        <h3>صحيح جزئيًا</h3>
-        <p>يتضمن الادعاء معلومات صحيحة وأخرى غير دقيقة.</p>
-      </div>
-
-      <div class="card">
-        <h3>مضلل سياقيًا</h3>
-        <p>المعلومة قد تكون صحيحة، لكن سياقها ناقص أو مضلل.</p>
-      </div>
-
-      <div class="card">
-        <h3>غير محسوم</h3>
-        <p>الأدلة المتاحة لا تكفي للوصول إلى نتيجة.</p>
+        <h3>حدود المعرفة</h3>
+        <p>ما الذي لا يمكن تأكيده من المعلومات المتاحة؟</p>
       </div>
     </div>
   </div>
-
-  <div class="section card">
-    <h2>منهجية التحليل</h2>
-    <p>
-      نميز بين الحقيقة الموثقة، والتفسير، والرأي،
-      والافتراضات التي تقوم عليها السيناريوهات.
-      ونوضح الأدلة المعارضة وحدود المعلومات المتاحة.
-    </p>
-  </div>
-
 </section>
 
 </main>
@@ -419,12 +576,9 @@ footer{
   <br>
   لا تصدّق الخبر.. تحقّق من الدليل.
   <br>
-  <span class="small">
-    منصة للتحقق والتحليل السياسي والاقتصادي الدولي.
-  </span>
+  <span class="small">منصة للتحقق والتحليل السياسي والاقتصادي.</span>
 </footer>
 
 <script src="app.js" defer></script>
-
 </body>
 </html>
