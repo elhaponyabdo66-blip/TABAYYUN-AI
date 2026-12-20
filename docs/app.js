@@ -12,31 +12,6 @@ function safeText(value) {
   return String(value);
 }
 
-function showView(id, button) {
-  document.querySelectorAll(".view").forEach(view => {
-    view.classList.remove("show");
-  });
-
-  const view = $(id);
-  if (view) view.classList.add("show");
-
-  document.querySelectorAll("nav button").forEach(item => {
-    item.classList.remove("active");
-  });
-
-  if (button) button.classList.add("active");
-
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-function setPrompt(text) {
-  const input = $("claim");
-  if (!input) return;
-
-  input.value = text;
-  input.focus();
-}
-
 function safeUrl(value) {
   try {
     const url = new URL(String(value));
@@ -44,340 +19,236 @@ function safeUrl(value) {
       return url.href;
     }
   } catch {}
-
   return "";
 }
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
-
   if (className) node.className = className;
   if (text !== undefined && text !== null) {
     node.textContent = safeText(text);
   }
-
   return node;
 }
 
-function classifyArticle(article) {
-  const text = [
-    article.title,
-    article.description,
-    article.summary,
-    article.category,
-    article.topic
-  ].join(" ").toLowerCase();
-
-  const economicWords = [
-    "اقتصاد", "اقتصادي", "اقتصادية", "نفط", "أسعار",
-    "تجارة", "مالية", "مصرف", "بنك", "طاقة",
-    "دولار", "استثمار", "سوق", "economic",
-    "economy", "oil", "market", "finance",
-    "trade", "business", "energy"
-  ];
-
-  const libyaWords = ["ليبيا", "الليبي", "الليبية", "libya", "libyan"];
-
-  if (libyaWords.some(word => text.includes(word))) {
-    return "ليبيا";
-  }
-
-  if (economicWords.some(word => text.includes(word))) {
-    return "اقتصاد";
-  }
-
-  return "سياسة وأحداث";
-}
-
-function articleTitle(article) {
-  return safeText(
-    article.title || article.headline || article.name || "خبر إخباري"
-  ) || "خبر إخباري";
-}
-
-function articleDescription(article) {
-  return safeText(
-    article.description || article.summary || article.subtitle || ""
-  );
-}
-
-function articleDate(article) {
-  return safeText(
-    article.publishedAt ||
-    article.published_at ||
-    article.date ||
-    article.pubDate ||
-    ""
-  );
-}
-
-function articleSource(article) {
-  return safeText(
-    article.source ||
-    article.publisher ||
-    article.domain ||
-    ""
-  );
-}
-
-function renderArticle(article) {
-  const card = element("article", "card news-card");
-
-  const imageUrl = safeUrl(article.image_url || article.image);
-
-  if (imageUrl) {
-    const image = document.createElement("img");
-    image.className = "news-image";
-    image.src = imageUrl;
-    image.alt = articleTitle(article);
-    image.loading = "lazy";
-    image.referrerPolicy = "no-referrer";
-
-    image.addEventListener("error", () => {
-      const placeholder = element("div", "news-placeholder", "تبيّن");
-      image.replaceWith(placeholder);
-    });
-
-    card.append(image);
-  } else {
-    card.append(element("div", "news-placeholder", "تبيّن"));
-  }
-
-  const content = element("div", "news-content");
-
-  content.append(
-    element("span", "news-category", classifyArticle(article))
-  );
-
-  content.append(
-    element("h3", "news-title", articleTitle(article))
-  );
-
-  const description = articleDescription(article);
-
-  if (description) {
-    content.append(
-      element("p", "news-summary", description)
-    );
-  }
-
-  const metadata = [
-    articleSource(article),
-    articleDate(article)
-  ].filter(Boolean).join(" • ");
-
-  if (metadata) {
-    content.append(element("div", "news-meta", metadata));
-  }
-
-  const actions = element("div", "news-actions");
-
-  const analyzeButton = element(
-    "button",
-    "analyze-news",
-    "✦ حلّل هذا الخبر"
-  );
-
-  const result = element("div", "article-analysis result");
-
-  analyzeButton.addEventListener("click", () => {
-    analyzeArticle(article, result, analyzeButton);
+function showView(id) {
+  document.querySelectorAll(".view").forEach(view => {
+    view.classList.remove("show");
   });
 
-  actions.append(analyzeButton);
+  const view = $(id);
+  if (view) view.classList.add("show");
 
-  const link = safeUrl(article.url || article.link);
-
-  if (link) {
-    const sourceLink = element("a", "read-source", "قراءة المصدر");
-    sourceLink.href = link;
-    sourceLink.target = "_blank";
-    sourceLink.rel = "noopener noreferrer";
-    actions.append(sourceLink);
+  const composer = $("composerWrap");
+  if (composer) {
+    composer.style.display = id === "analysis" ? "block" : "none";
   }
 
-  content.append(actions, result);
-  card.append(content);
-
-  return card;
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-async function loadLatest() {
-  const containers = [
-    $("homeEvents"),
-    $("eventsList")
-  ].filter(Boolean);
+function setPrompt(text) {
+  showView("analysis");
+  const input = $("claim");
+  if (!input) return;
+  input.value = text;
+  input.focus();
+  resizeInput();
+}
 
-  if (!containers.length) return;
-
-  containers.forEach(container => {
-    container.replaceChildren(
-      element("div", "empty", "جارٍ تحميل الأخبار...")
-    );
-  });
-
-  try {
-    const response = await fetch(`${API_URL}/latest`, {
-      method: "GET",
-      headers: { "Accept": "application/json" }
-    });
-
-    if (!response.ok) {
-      throw new Error("فشل جلب الأخبار. رمز الاستجابة: " + response.status);
-    }
-
-    const data = await response.json();
-
-    const articles = Array.isArray(data)
-      ? data
-      : data.articles || data.events || data.results || [];
-
-    if (!Array.isArray(articles)) {
-      throw new Error("صيغة الأخبار التي وصلت من الخادم غير متوقعة.");
-    }
-
-    latestArticles = articles;
-
-    if (!articles.length) {
-      containers.forEach(container => {
-        container.replaceChildren(
-          element("div", "empty", "لا توجد أخبار متاحة حالياً.")
-        );
-      });
-      return;
-    }
-
-    containers.forEach(container => {
-      container.replaceChildren();
-
-      articles.forEach(article => {
-        container.append(renderArticle(article));
-      });
-    });
-
-  } catch (error) {
-    containers.forEach(container => {
-      container.replaceChildren(
-        element("div", "empty", "تعذر تحميل الأخبار: " + error.message)
-      );
-    });
+function toggleSource() {
+  const area = $("sourceArea");
+  if (!area) return;
+  area.classList.toggle("show");
+  if (area.classList.contains("show")) {
+    $("sourceUrl")?.focus();
   }
 }
 
-function addTextSection(container, title, value) {
-  if (value === null || value === undefined || value === "") return;
+function resizeInput() {
+  const input = $("claim");
+  if (!input) return;
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 160) + "px";
+}
 
-  const section = element("section", "analysis-section");
-  section.append(element("h4", "", title));
+function newChat() {
+  if (isAnalyzing) return;
 
-  if (Array.isArray(value)) {
+  const messages = $("chatMessages");
+  if (messages) messages.replaceChildren();
+
+  const welcome = $("chatWelcome");
+  if (welcome) welcome.style.display = "block";
+
+  if ($("claim")) $("claim").value = "";
+  if ($("sourceUrl")) $("sourceUrl").value = "";
+
+  $("sourceArea")?.classList.remove("show");
+
+  showView("analysis");
+  $("claim")?.focus();
+}
+
+function addUserMessage(text) {
+  const row = element("div", "message user");
+  const body = element("div", "message-body");
+  const bubble = element("div", "user-bubble", text);
+
+  body.append(bubble);
+  row.append(body);
+
+  $("chatMessages")?.append(row);
+  scrollToBottom();
+
+  return row;
+}
+
+function addAssistantMessage() {
+  const row = element("div", "message assistant");
+  const avatar = element("div", "avatar", "✦");
+  const body = element("div", "message-body");
+  const name = element("div", "message-name", "تبيّن");
+  const content = element("div", "assistant-content");
+
+  body.append(name, content);
+  row.append(avatar, body);
+
+  $("chatMessages")?.append(row);
+  return content;
+}
+
+function addTypingMessage() {
+  const row = element("div", "message assistant");
+  row.id = "typingMessage";
+
+  const avatar = element("div", "avatar", "✦");
+  const body = element("div", "message-body");
+  const name = element("div", "message-name", "تبيّن");
+  const typing = element("div", "typing");
+
+  typing.append(
+    document.createTextNode("يفحص المعلومات ويعد الإجابة "),
+    element("span"),
+    element("span"),
+    element("span")
+  );
+
+  body.append(name, typing);
+  row.append(avatar, body);
+  $("chatMessages")?.append(row);
+
+  scrollToBottom();
+  return row;
+}
+
+function scrollToBottom() {
+  setTimeout(() => {
+    window.scrollTo({
+      top: document.body.scrollHeight,
+      behavior: "smooth"
+    });
+  }, 80);
+}
+
+function addParagraph(container, text) {
+  if (text === null || text === undefined || text === "") return;
+
+  if (Array.isArray(text)) {
     const list = document.createElement("ul");
 
-    value.forEach(item => {
-      const text = typeof item === "object"
-        ? JSON.stringify(item, null, 2)
-        : safeText(item);
+    text.forEach(item => {
+      const value = typeof item === "object"
+        ? item.statement || item.point || item.description || JSON.stringify(item)
+        : item;
 
-      list.append(element("li", "", text));
+      list.append(element("li", "", value));
     });
 
-    section.append(list);
-  } else if (typeof value === "object") {
-    const pre = element("pre", "", JSON.stringify(value, null, 2));
-    section.append(pre);
-  } else {
-    section.append(element("p", "", value));
+    container.append(list);
+    return;
   }
 
+  if (typeof text === "object") {
+    const pre = element("pre", "", JSON.stringify(text, null, 2));
+    container.append(pre);
+    return;
+  }
+
+  container.append(element("p", "", text));
+}
+
+function addSection(container, title, value) {
+  if (
+    value === null ||
+    value === undefined ||
+    value === "" ||
+    (Array.isArray(value) && !value.length)
+  ) return;
+
+  const section = element("section", "answer-section");
+  section.append(element("h4", "", title));
+  addParagraph(section, value);
   container.append(section);
 }
 
-function renderVerdict(container, verdict) {
-  if (!verdict) return;
-
-  const section = element("section", "analysis-section");
-  section.append(element("h4", "", "نتيجة التحقق"));
-
-  const box = element("div", "verdict");
-
-  if (typeof verdict === "object") {
-    box.append(
-      element(
-        "div",
-        "verdict-label",
-        safeText(verdict.label || "نتيجة التقييم")
-      )
-    );
-
-    if (verdict.explanation) {
-      box.append(element("p", "", verdict.explanation));
-    }
-
-    if (verdict.limitations) {
-      box.append(
-        element("p", "", "حدود التحقق: " + verdict.limitations)
-      );
-    }
-  } else {
-    box.append(element("p", "", verdict));
-  }
-
-  section.append(box);
-  container.append(section);
-}
-
-function renderObjectList(container, title, items, fields) {
+function addObjectList(container, title, items, fields) {
   if (!Array.isArray(items) || !items.length) return;
 
-  const section = element("section", "analysis-section");
+  const section = element("section", "answer-section");
   section.append(element("h4", "", title));
 
   items.forEach(item => {
-    const box = element("div", "verdict");
+    const card = element("div", "answer-card");
 
     if (typeof item !== "object" || item === null) {
-      box.append(element("p", "", item));
+      addParagraph(card, item);
     } else {
       fields.forEach(([key, label]) => {
+        if (item[key] === undefined || item[key] === null || item[key] === "") return;
+
+        const line = document.createElement("p");
+        const strong = document.createElement("strong");
+        strong.textContent = label + ": ";
+        line.append(strong);
+
         const value = item[key];
 
-        if (value === undefined || value === null || value === "") return;
-
         if (Array.isArray(value)) {
-          addTextSection(box, label, value);
+          line.append(document.createTextNode(value.map(safeText).join("، ")));
         } else if (typeof value === "object") {
-          addTextSection(box, label, value);
+          line.append(document.createTextNode(JSON.stringify(value)));
         } else {
-          const paragraph = document.createElement("p");
-          const strong = document.createElement("strong");
-          strong.textContent = label + ": ";
-          paragraph.append(strong, document.createTextNode(safeText(value)));
-          box.append(paragraph);
+          line.append(document.createTextNode(safeText(value)));
         }
+
+        card.append(line);
       });
     }
 
-    section.append(box);
+    if (card.childNodes.length) section.append(card);
   });
 
   container.append(section);
 }
 
-function renderSources(container, sources) {
+function addSources(container, sources) {
   if (!Array.isArray(sources) || !sources.length) return;
 
-  const section = element("section", "analysis-section");
-  section.append(element("h4", "", "المصادر"));
+  const section = element("div", "source-list");
+  section.append(element("h4", "", "المصادر التي استند إليها التحليل"));
 
   sources.forEach(source => {
-    const item = element("div", "source-item");
+    const item = element("div", "source-link");
 
-    if (typeof source !== "object" || source === null) {
-      item.append(element("p", "", source));
-    } else {
-      const title = safeText(source.title || source.publisher || "مصدر");
+    if (typeof source === "string") {
+      item.append(element("span", "", source));
+    } else if (source && typeof source === "object") {
+      const title = safeText(
+        source.title || source.headline || source.publisher || "مصدر إخباري"
+      );
 
-      const url = safeUrl(source.url);
+      const url = safeUrl(source.url || source.link);
 
       if (url) {
         const link = element("a", "", title);
@@ -386,11 +257,20 @@ function renderSources(container, sources) {
         link.rel = "noopener noreferrer";
         item.append(link);
       } else {
-        item.append(element("strong", "", title));
+        item.append(element("span", "", title));
       }
 
-      if (source.publisher) {
-        item.append(element("small", "", source.publisher));
+      const metadata = [
+        source.publisher || source.source,
+        source.publishedAt || source.date || source.published_at
+      ].filter(Boolean).join(" • ");
+
+      if (metadata) {
+        item.append(element("small", "", metadata));
+      }
+
+      if (source.description || source.summary) {
+        item.append(element("small", "", source.description || source.summary));
       }
     }
 
@@ -400,142 +280,145 @@ function renderSources(container, sources) {
   container.append(section);
 }
 
+function getAnalysisObject(data) {
+  if (!data || typeof data !== "object") return data;
+
+  if (data.analysis && typeof data.analysis === "object") {
+    if (data.analysis.report && typeof data.analysis.report === "object") {
+      return data.analysis.report;
+    }
+    return data.analysis;
+  }
+
+  if (data.result && typeof data.result === "object") {
+    return data.result;
+  }
+
+  if (data.report && typeof data.report === "object") {
+    return data.report;
+  }
+
+  return data;
+}
+
 function renderAnalysis(data, target) {
   target.replaceChildren();
 
-  const box = element("div", "analysis-box");
-
-  box.append(
-    element("h3", "analysis-heading", "✦ تقرير تبيّن التحليلي")
-  );
-
   if (typeof data === "string") {
-    box.append(element("p", "", data));
-    target.append(box);
+    addParagraph(target, data);
     return;
   }
 
-  if (!data || typeof data !== "object") {
-    box.append(
-      element("p", "", "لم تصل نتيجة تحليل قابلة للعرض.")
-    );
-    target.append(box);
+  const report = getAnalysisObject(data);
+
+  if (!report || typeof report !== "object") {
+    addParagraph(target, "لم تصل إجابة قابلة للعرض من الخادم.");
     return;
   }
 
-  if (data.headline) {
-    addTextSection(box, "عنوان التحليل", data.headline);
+  const headline = report.headline || report.title;
+  const summary = report.executive_summary ||
+    report.summary ||
+    report.subtitle;
+
+  if (headline) {
+    const heading = element("h3", "", headline);
+    target.append(heading);
   }
 
-  if (data.subtitle) {
-    addTextSection(box, "التفاصيل", data.subtitle);
+  if (summary) {
+    addParagraph(target, summary);
   }
 
-  if (data.executive_summary) {
-    addTextSection(box, "الملخص التنفيذي", data.executive_summary);
+  if (report.verdict) {
+    const verdict = report.verdict;
+    const section = element("section", "answer-section");
+    section.append(element("h4", "", "تقييم المعلومات"));
+
+    const card = element("div", "answer-card");
+
+    if (typeof verdict === "object") {
+      if (verdict.label) {
+        const label = element("strong", "", verdict.label);
+        label.style.color = "var(--gold)";
+        card.append(label);
+      }
+
+      addParagraph(card, verdict.explanation);
+
+      if (verdict.limitations) {
+        addParagraph(card, "حدود التحقق: " + verdict.limitations);
+      }
+    } else {
+      addParagraph(card, verdict);
+    }
+
+    section.append(card);
+    target.append(section);
   }
 
-  renderVerdict(box, data.verdict);
-
-  renderObjectList(box, "الحقائق والأدلة", data.facts, [
-    ["statement", "الحقيقة"],
+  addObjectList(target, "الحقائق والأدلة", report.facts, [
+    ["statement", "المعلومة"],
     ["support", "الدليل"],
-    ["source_ids", "أرقام المصادر"]
+    ["source_ids", "المصادر"]
   ]);
 
-  renderObjectList(box, "الأدلة المؤيدة", data.supporting_evidence, [
+  addObjectList(target, "الأدلة المؤيدة", report.supporting_evidence, [
     ["point", "الدليل"],
     ["source_ids", "المصادر"]
   ]);
 
-  renderObjectList(box, "الأدلة المعارضة", data.opposing_evidence, [
+  addObjectList(target, "الأدلة المعارضة", report.opposing_evidence, [
     ["point", "الدليل المعارض"],
     ["source_ids", "المصادر"]
   ]);
 
-  addTextSection(box, "المعلومات غير المحسومة", data.unknowns);
+  addSection(target, "ما الذي لا نعرفه بعد؟", report.unknowns);
 
-  if (data.political_analysis) {
-    const political = data.political_analysis;
+  if (report.political_analysis) {
+    const political = report.political_analysis;
 
-    const section = element("section", "analysis-section");
-    section.append(element("h4", "", "التحليل السياسي"));
-
-    addTextSection(section, "الخلفية", political.background);
-
-    renderObjectList(section, "الأطراف السياسية", political.actors, [
+    addSection(target, "التحليل السياسي", political.background);
+    addObjectList(target, "الأطراف المعنية", political.actors, [
       ["actor", "الطرف"],
       ["role", "الدور"],
       ["interests", "المصالح"],
       ["position", "الموقف"]
     ]);
-
-    addTextSection(section, "الدول المعنية", political.countries);
-    addTextSection(section, "توازن القوى", political.power_dynamics);
-    addTextSection(section, "التداعيات الاستراتيجية", political.strategic_implications);
-
-    box.append(section);
+    addSection(target, "الدول المعنية", political.countries);
+    addSection(target, "توازن القوى", political.power_dynamics);
+    addSection(target, "التداعيات الاستراتيجية", political.strategic_implications);
   }
 
-  if (data.economic_analysis) {
-    const economic = data.economic_analysis;
+  if (report.economic_analysis) {
+    const economic = report.economic_analysis;
 
-    const section = element("section", "analysis-section");
-    section.append(element("h4", "", "التحليل الاقتصادي"));
-
-    addTextSection(section, "الأثر الاقتصادي", economic.impact);
-    addTextSection(section, "الأسواق والقطاعات", economic.markets);
-    addTextSection(section, "التجارة", economic.trade);
-    addTextSection(section, "الآثار المالية", economic.financial_implications);
-
-    box.append(section);
+    addSection(target, "التحليل الاقتصادي", economic.impact);
+    addSection(target, "الأسواق والقطاعات", economic.markets);
+    addSection(target, "التجارة", economic.trade);
+    addSection(target, "الآثار المالية", economic.financial_implications);
   }
 
-  renderObjectList(box, "السيناريوهات المحتملة", data.scenarios, [
+  addObjectList(target, "السيناريوهات المحتملة", report.scenarios, [
     ["name", "السيناريو"],
-    ["description", "الوصف"],
+    ["description", "التفاصيل"],
     ["conditions", "الشروط"],
     ["indicators", "المؤشرات"],
     ["risks", "المخاطر"]
   ]);
 
-  addTextSection(box, "الاعتراضات والتحديات", data.counterarguments);
-  addTextSection(box, "الخلاصة", data.conclusion);
+  addSection(target, "الاعتراضات والتحديات", report.counterarguments);
+  addSection(target, "الخلاصة", report.conclusion);
 
-  renderSources(box, data.sources);
+  const sources = report.sources || data.sources || [];
+  addSources(target, sources);
 
-  const knownFields = [
-    "status", "topic", "headline", "subtitle",
-    "executive_summary", "verdict", "facts",
-    "supporting_evidence", "opposing_evidence",
-    "unknowns", "political_analysis",
-    "economic_analysis", "scenarios",
-    "counterarguments", "conclusion", "sources"
-  ];
-
-  const extraFields = Object.keys(data).filter(
-    key => !knownFields.includes(key)
-  );
-
-  if (extraFields.length) {
-    const details = document.createElement("details");
-    details.append(element("summary", "", "بيانات إضافية"));
-
-    const pre = element(
-      "pre",
-      "",
-      JSON.stringify(
-        Object.fromEntries(extraFields.map(key => [key, data[key]])),
-        null,
-        2
-      )
+  if (!target.childNodes.length) {
+    addParagraph(
+      target,
+      report.message || report.text || "وصل رد من الخادم، لكن تنسيق تفاصيله غير معروف."
     );
-
-    details.append(pre);
-    box.append(details);
   }
-
-  target.append(box);
 }
 
 async function requestAnalysis(text, url = "") {
@@ -567,108 +450,230 @@ async function requestAnalysis(text, url = "") {
     );
   }
 
+  if (data && data.ok === false) {
+    throw new Error(data.error || data.message || "لم ينجح التحليل.");
+  }
+
   return data;
 }
 
 async function analyzeClaim() {
   if (isAnalyzing) return;
 
-  const claim = $("claim")?.value.trim();
-  const sourceUrl = $("sourceUrl")?.value.trim() || "";
-  const result = $("analysisResult");
-  const button = $("analyzeButton");
+  const input = $("claim");
+  const sourceInput = $("sourceUrl");
 
-  if (!result) return;
+  const claim = input?.value.trim();
+  const sourceUrl = sourceInput?.value.trim() || "";
 
   if (!claim) {
-    result.textContent = "اكتب الخبر أو السؤال أولاً.";
+    input?.focus();
     return;
   }
 
   if (sourceUrl && !safeUrl(sourceUrl)) {
-    result.textContent = "رابط المصدر غير صالح. استخدم رابطاً يبدأ بـ https:// أو http://";
+    alert("رابط المصدر غير صالح. استخدم رابطاً يبدأ بـ https:// أو http://");
+    sourceInput?.focus();
     return;
   }
 
+  showView("analysis");
+
+  const welcome = $("chatWelcome");
+  if (welcome) welcome.style.display = "none";
+
+  addUserMessage(claim);
+
+  input.value = "";
+  resizeInput();
+
   isAnalyzing = true;
 
-  if (button) {
-    button.disabled = true;
-    button.textContent = "جارٍ التحليل...";
-  }
+  const sendButton = $("sendButton");
+  if (sendButton) sendButton.disabled = true;
 
-  result.replaceChildren(
-    element("div", "analysis-box", "جارٍ فحص المعلومات وإعداد التقرير...")
-  );
+  const typing = addTypingMessage();
 
   try {
     const data = await requestAnalysis(claim, sourceUrl);
-    renderAnalysis(data, result);
+    typing.remove();
 
-    result.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
+    const answer = addAssistantMessage();
+    renderAnalysis(data, answer);
+
+    const tools = element("div", "message-tools");
+    const copyButton = element("button", "tool-btn", "نسخ الإجابة");
+
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(answer.innerText);
+        copyButton.textContent = "تم النسخ";
+      } catch {
+        copyButton.textContent = "تعذر النسخ";
+      }
     });
 
+    tools.append(copyButton);
+    answer.append(tools);
+
   } catch (error) {
-    result.textContent = "تعذر إكمال التحليل: " + error.message;
+    typing.remove();
+
+    const answer = addAssistantMessage();
+    addParagraph(answer, "تعذر إكمال التحليل: " + error.message);
+
+    const retry = element("button", "tool-btn", "إعادة المحاولة");
+    retry.addEventListener("click", () => {
+      input.value = claim;
+      if (sourceInput) sourceInput.value = sourceUrl;
+      analyzeClaim();
+    });
+
+    answer.append(retry);
   } finally {
     isAnalyzing = false;
-
-    if (button) {
-      button.disabled = false;
-      button.textContent = "✦ ابدأ التحليل";
-    }
+    if (sendButton) sendButton.disabled = false;
+    input?.focus();
+    scrollToBottom();
   }
 }
 
-async function analyzeArticle(article, target, button) {
-  if (isAnalyzing) {
-    target.textContent = "هناك عملية تحليل أخرى قيد التنفيذ.";
-    return;
-  }
+function classifyArticle(article) {
+  const text = [
+    article.title,
+    article.description,
+    article.summary,
+    article.category,
+    article.topic
+  ].join(" ").toLowerCase();
 
-  const title = articleTitle(article);
+  const economicWords = [
+    "اقتصاد", "اقتصادي", "نفط", "أسعار", "تجارة",
+    "مالية", "مصرف", "بنك", "طاقة", "دولار",
+    "استثمار", "سوق", "economic", "economy", "oil",
+    "market", "finance", "trade", "energy"
+  ];
+
+  const libyaWords = ["ليبيا", "الليبي", "الليبية", "libya", "libyan"];
+
+  if (libyaWords.some(word => text.includes(word))) return "ليبيا";
+  if (economicWords.some(word => text.includes(word))) return "اقتصاد";
+  return "سياسة وأحداث";
+}
+
+function articleTitle(article) {
+  return safeText(
+    article.title || article.headline || article.name || "خبر إخباري"
+  );
+}
+
+function articleDescription(article) {
+  return safeText(
+    article.description || article.summary || article.subtitle || ""
+  );
+}
+
+function renderArticle(article) {
+  const card = element("article", "card");
+  card.append(element("div", "news-meta", classifyArticle(article)));
+  card.append(element("h3", "news-title", articleTitle(article)));
+
   const description = articleDescription(article);
-  const url = safeUrl(article.url || article.link);
-  const text = [title, description].filter(Boolean).join("\n\n");
-
-  if (!text.trim()) {
-    target.textContent = "لا توجد معلومات كافية لتحليل هذا الخبر.";
-    return;
+  if (description) {
+    card.append(element("p", "news-summary", description));
   }
 
-  isAnalyzing = true;
-  button.disabled = true;
-  button.textContent = "جارٍ التحليل...";
+  const metadata = [
+    article.source || article.publisher || article.domain,
+    article.publishedAt || article.published_at || article.date || article.pubDate
+  ].filter(Boolean).join(" • ");
 
-  target.textContent = "يقوم تبيّن بفحص الخبر وإعداد التقرير...";
+  if (metadata) card.append(element("div", "news-meta", metadata));
+
+  const actions = element("div", "news-actions");
+
+  const analyzeButton = element("button", "", "حلّل هذا الخبر");
+  analyzeButton.addEventListener("click", () => {
+    const title = articleTitle(article);
+    const text = [title, description].filter(Boolean).join("\n\n");
+
+    showView("analysis");
+    $("claim").value = text;
+
+    const url = safeUrl(article.url || article.link);
+    if (url) {
+      $("sourceUrl").value = url;
+      $("sourceArea").classList.add("show");
+    }
+
+    analyzeClaim();
+  });
+
+  actions.append(analyzeButton);
+
+  const url = safeUrl(article.url || article.link);
+  if (url) {
+    const link = element("a", "", "قراءة الخبر الأصلي");
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    actions.append(link);
+  }
+
+  card.append(actions);
+  return card;
+}
+
+async function loadLatest() {
+  const container = $("eventsList");
+  if (!container) return;
+
+  container.replaceChildren(element("div", "empty", "جارٍ تحميل الأخبار..."));
 
   try {
-    const data = await requestAnalysis(text, url);
-    renderAnalysis(data, target);
+    const response = await fetch(`${API_URL}/latest`, {
+      headers: { "Accept": "application/json" }
+    });
 
-    target.scrollIntoView({
-      behavior: "smooth",
-      block: "nearest"
+    if (!response.ok) {
+      throw new Error("رمز الاستجابة: " + response.status);
+    }
+
+    const data = await response.json();
+
+    const articles = Array.isArray(data)
+      ? data
+      : data.articles ||
+        data.events ||
+        data.results ||
+        data.news ||
+        [];
+
+    if (!Array.isArray(articles) || !articles.length) {
+      container.replaceChildren(
+        element("div", "empty", "لا توجد أخبار متاحة حالياً.")
+      );
+      return;
+    }
+
+    latestArticles = articles;
+    container.replaceChildren();
+
+    articles.forEach(article => {
+      container.append(renderArticle(article));
     });
 
   } catch (error) {
-    target.textContent = "تعذر تحليل الخبر: " + error.message;
-  } finally {
-    isAnalyzing = false;
-    button.disabled = false;
-    button.textContent = "✦ إعادة التحليل";
+    container.replaceChildren(
+      element("div", "empty", "تعذر تحميل الأخبار: " + error.message)
+    );
   }
 }
 
 function searchHistory() {
-  const result = $("historyResult");
-
-  if (!result) return;
-
   const query = $("historySearch")?.value.trim();
   const date = $("historyDate")?.value;
+  const result = $("historyResult");
 
   if (!query && !date) {
     result.textContent = "أدخل تاريخاً أو موضوعاً للبحث.";
@@ -676,16 +681,30 @@ function searchHistory() {
   }
 
   result.textContent =
-    "الأرشيف التاريخي غير مربوط حالياً بقاعدة بيانات. " +
-    "لم يتم إجراء بحث تاريخي فعلي.";
+    "الأرشيف التاريخي غير مربوط حالياً بقاعدة بيانات. لم يتم إجراء بحث تاريخي فعلي.";
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+  const input = $("claim");
+
+  if (input) {
+    input.addEventListener("input", resizeInput);
+
+    input.addEventListener("keydown", event => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        analyzeClaim();
+      }
+    });
+  }
+
+  loadLatest();
+});
 
 window.showView = showView;
 window.setPrompt = setPrompt;
 window.analyzeClaim = analyzeClaim;
-window.searchHistory = searchHistory;
 window.loadLatest = loadLatest;
-
-document.addEventListener("DOMContentLoaded", () => {
-  loadLatest();
-});
+window.newChat = newChat;
+window.toggleSource = toggleSource;
+window.searchHistory = searchHistory;
