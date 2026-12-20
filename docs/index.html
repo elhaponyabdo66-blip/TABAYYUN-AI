@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#091321">
-<meta name="description" content="تبيّن TABAYYUN AI - منصة ذكية للأخبار والتحقق والتحليل السياسي والاقتصادي.">
+<meta name="description" content="تبيّن TABAYYUN AI - مساعد ذكي للتحقق والتحليل السياسي والاقتصادي.">
 <title>تبيّن | TABAYYUN AI</title>
 
 <style>
@@ -19,565 +19,265 @@
   --muted:#a2afc0;
   --border:#263a52;
   --green:#5ac49a;
-  --red:#e47d7d;
-  --blue:#78aee8;
   --radius:18px;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Tahoma,Arial,sans-serif;
-  line-height:1.85;
-}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text)}
+body{font-family:Tahoma,Arial,sans-serif;line-height:1.8}
 button,input,textarea{font:inherit}
 button{cursor:pointer}
-button:disabled{opacity:.55;cursor:not-allowed}
+button:disabled{opacity:.5;cursor:not-allowed}
 a{color:var(--gold)}
+.app{min-height:100vh;display:flex;flex-direction:column}
 header{
-  position:sticky;
-  top:0;
-  z-index:30;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:14px;
-  padding:12px 5%;
-  background:#0d1929f5;
-  border-bottom:1px solid var(--border);
-  backdrop-filter:blur(15px);
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:11px 18px;background:#0d1929f5;
+  border-bottom:1px solid var(--border);backdrop-filter:blur(15px)
 }
-.logo{
-  color:var(--gold);
-  font-size:25px;
-  font-weight:bold;
-  line-height:1.2;
+.logo{font-size:23px;font-weight:bold;color:var(--gold);line-height:1.2}
+.logo small{display:block;font-size:9px;color:var(--muted);letter-spacing:3px}
+.header-actions{display:flex;align-items:center;gap:8px}
+.header-btn{
+  border:1px solid var(--border);background:var(--surface2);
+  color:var(--text);border-radius:11px;padding:8px 12px;font-size:13px
 }
-.logo small{
-  display:block;
-  font-size:10px;
-  color:var(--muted);
-  letter-spacing:3px;
-}
-nav{display:flex;flex-wrap:wrap;gap:7px}
-nav button,.secondary{
-  background:var(--surface2);
-  color:var(--text);
-  border:1px solid var(--border);
-  padding:8px 13px;
-  border-radius:10px;
-}
-nav button.active,nav button:hover{
-  color:var(--gold);
-  border-color:var(--gold);
-}
-main{
-  width:min(1120px,100%);
-  margin:auto;
-  padding:25px 16px 45px;
-}
+.header-btn:hover{border-color:var(--gold);color:var(--gold)}
+main{width:min(850px,100%);margin:0 auto;padding:20px 15px 145px;flex:1}
 .view{display:none}
 .view.show{display:block}
-.hero{
-  position:relative;
-  overflow:hidden;
-  padding:34px 25px;
-  border:1px solid var(--border);
-  border-radius:22px;
-  background:linear-gradient(135deg,#1a304a,#101a2b 75%);
+.chat-welcome{text-align:center;padding:clamp(45px,12vh,105px) 12px 25px}
+.brand-symbol{
+  width:62px;height:62px;margin:auto;display:grid;place-items:center;
+  border:1px solid #d8b56e55;background:#d8b56e15;
+  color:var(--gold);border-radius:22px;font-size:29px
 }
-.hero:after{
-  content:"";
-  position:absolute;
-  width:230px;
-  height:230px;
-  border:1px solid #d8b56e25;
-  border-radius:50%;
-  left:-90px;
-  top:-120px;
-  pointer-events:none;
+.chat-welcome h1{font-size:clamp(25px,5vw,35px);margin:17px 0 5px}
+.chat-welcome p{color:var(--muted);font-size:14px;margin:0}
+.suggestions{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;margin:25px auto 0;max-width:650px
 }
-.eyebrow{
-  color:var(--gold);
-  font-size:12px;
-  letter-spacing:1px;
+.suggestion{
+  text-align:right;background:var(--surface);color:var(--text);
+  border:1px solid var(--border);border-radius:14px;padding:12px;
+  font-size:13px;line-height:1.7
 }
-h1{
-  font-size:clamp(27px,5vw,43px);
-  line-height:1.45;
-  margin:10px 0;
+.suggestion:hover{border-color:var(--gold)}
+.suggestion strong{display:block;color:var(--gold);font-size:13px}
+#chatMessages{display:flex;flex-direction:column;gap:25px}
+.message{width:100%;display:flex;gap:11px;align-items:flex-start}
+.message.user{justify-content:flex-start}
+.message.assistant{justify-content:flex-start}
+.avatar{
+  flex:0 0 32px;width:32px;height:32px;border-radius:11px;
+  display:grid;place-items:center;background:#d8b56e18;color:var(--gold);
+  font-size:17px;border:1px solid #d8b56e30
 }
-h2{font-size:21px;margin:0}
-h3{font-size:17px}
-p{color:var(--muted)}
-.section{margin-top:30px}
-.section-head{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  flex-wrap:wrap;
-  margin-bottom:15px;
+.message-body{min-width:0;max-width:calc(100% - 43px);flex:1}
+.message-name{font-size:12px;color:var(--gold);margin:0 0 5px}
+.user-bubble{
+  display:inline-block;max-width:100%;background:#1b2b40;
+  border:1px solid var(--border);border-radius:17px 17px 5px 17px;
+  padding:11px 15px;white-space:pre-wrap;overflow-wrap:anywhere
 }
-.grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
-  gap:15px;
+.assistant-content{
+  color:#e4eaf2;font-size:14px;overflow-wrap:anywhere
 }
-.card{
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:var(--radius);
-  padding:18px;
-  min-width:0;
+.assistant-content p{margin:7px 0}
+.assistant-content h3,.assistant-content h4{color:#e8d3a5;margin:16px 0 6px}
+.assistant-content ul{padding-right:22px;margin:7px 0}
+.assistant-content li{margin:5px 0}
+.assistant-content a{color:var(--gold);text-decoration:none}
+.assistant-content a:hover{text-decoration:underline}
+.assistant-content pre{
+  white-space:pre-wrap;overflow-wrap:anywhere;direction:auto;
+  background:var(--surface3);padding:12px;border-radius:10px;
+  border:1px solid var(--border)
 }
-.primary{
-  background:var(--gold);
-  color:#101827;
-  border:0;
-  border-radius:11px;
-  padding:11px 18px;
-  font-weight:bold;
+.answer-section{
+  border-top:1px solid var(--border);padding:11px 0
 }
-.primary:hover{background:#edcc8c}
-.secondary:hover{border-color:var(--gold);color:var(--gold)}
-input,textarea{
-  display:block;
-  width:100%;
-  background:#0a1524;
-  border:1px solid var(--border);
-  border-radius:12px;
-  color:white;
-  padding:13px;
-  margin:9px 0 16px;
-  outline:none;
+.answer-section:first-child{border-top:0}
+.answer-section h4{font-size:14px;color:var(--gold);margin:0 0 5px}
+.answer-section p{margin:4px 0}
+.answer-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:11px;margin:9px 0
 }
-input:focus,textarea:focus{border-color:var(--gold)}
-textarea{min-height:130px;resize:vertical}
-label{font-size:14px;color:#dce4ef}
-.meta{color:var(--gold);font-size:12px}
-.status{
-  display:inline-block;
-  border:1px solid var(--border);
-  border-radius:30px;
-  padding:3px 11px;
-  font-size:12px;
-  color:var(--green);
+.answer-card p{margin:4px 0}
+.source-list{margin-top:12px;border-top:1px solid var(--border);padding-top:10px}
+.source-list h4{color:var(--gold);margin:0 0 8px}
+.source-link{display:block;padding:8px 0;border-bottom:1px solid #263a5266;font-size:12px}
+.source-link small{display:block;color:var(--muted)}
+.message-tools{display:flex;gap:7px;margin-top:10px}
+.tool-btn{
+  border:1px solid var(--border);background:transparent;color:var(--muted);
+  padding:5px 9px;border-radius:8px;font-size:11px
 }
-.empty{
-  padding:24px;
-  text-align:center;
-  color:var(--muted);
-  background:var(--surface);
-  border:1px dashed var(--border);
-  border-radius:14px;
-  grid-column:1/-1;
+.tool-btn:hover{color:var(--gold);border-color:var(--gold)}
+.typing{color:var(--muted);font-size:13px;padding:5px 0}
+.typing span{display:inline-block;width:6px;height:6px;background:var(--gold);border-radius:50%;margin:0 3px;animation:pulse .8s infinite alternate}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes pulse{to{opacity:.2;transform:translateY(-3px)}}
+.composer-wrap{
+  position:fixed;bottom:0;left:0;right:0;z-index:15;
+  padding:12px 15px max(15px,env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,#09132100,#091321 18%)
 }
-.news-card{
-  overflow:hidden;
-  padding:0;
-  display:flex;
-  flex-direction:column;
-  transition:transform .2s,border-color .2s;
+.composer{width:min(850px,100%);margin:auto}
+.composer-box{
+  display:flex;align-items:flex-end;gap:9px;
+  background:#101e30;border:1px solid #3a5069;border-radius:20px;
+  padding:10px;box-shadow:0 8px 35px #0005
 }
-.news-card:hover{
-  transform:translateY(-3px);
-  border-color:#8b744c;
+.composer-box:focus-within{border-color:var(--gold)}
+#claim{
+  flex:1;min-width:0;max-height:160px;min-height:43px;resize:none;
+  border:0;outline:0;background:transparent;color:var(--text);
+  padding:9px 5px;margin:0;font-size:14px;line-height:1.6
 }
-.news-image{
-  display:block;
-  width:100%;
-  aspect-ratio:16/9;
-  object-fit:cover;
-  background:#17283d;
+#claim::placeholder{color:#8292a7}
+.send-btn{
+  flex:0 0 43px;width:43px;height:43px;border:0;border-radius:14px;
+  background:var(--gold);color:#101827;font-size:21px;font-weight:bold
 }
-.news-placeholder{
-  height:145px;
-  display:grid;
-  place-items:center;
-  color:var(--gold);
-  font-size:36px;
-  background:linear-gradient(135deg,#1b3049,#101b2b);
+.send-btn:hover{background:#edcc8c}
+.send-btn:disabled{opacity:.45}
+.composer-note{text-align:center;color:#7f8da0;font-size:10px;margin-top:7px}
+#sourceArea{display:none;margin-top:8px}
+#sourceArea.show{display:block}
+#sourceUrl{
+  width:100%;background:#0a1524;color:white;border:1px solid var(--border);
+  border-radius:10px;padding:9px 12px;outline:0;font-size:12px
 }
-.news-content{
-  padding:17px;
-  display:flex;
-  flex-direction:column;
-  flex:1;
+.chat-empty{color:var(--muted);text-align:center;padding:25px}
+.page-hero{
+  background:linear-gradient(135deg,#1a304a,#101a2b);
+  border:1px solid var(--border);border-radius:18px;padding:23px;margin-bottom:20px
 }
-.news-category{
-  display:inline-block;
-  align-self:flex-start;
-  background:#d8b56e17;
-  color:var(--gold);
-  border:1px solid #d8b56e35;
-  border-radius:30px;
-  padding:3px 10px;
-  font-size:11px;
-}
-.news-title{
-  font-size:17px;
-  line-height:1.7;
-  margin:11px 0 7px;
-}
-.news-summary{
-  color:var(--muted);
-  font-size:13px;
-  margin:0 0 12px;
-}
-.news-meta{
-  color:#91a1b5;
-  font-size:11px;
-  margin-top:auto;
-  padding-top:10px;
-}
-.news-actions{
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-  margin-top:14px;
-}
+.page-hero h1{margin:0 0 5px;font-size:25px}
+.page-hero p{color:var(--muted);font-size:13px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:13px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:15px}
+.news-title{font-size:15px;line-height:1.7;margin:0 0 8px}
+.news-summary{font-size:12px;color:var(--muted)}
+.news-meta{font-size:10px;color:#91a1b5}
+.news-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .news-actions button,.news-actions a{
-  display:inline-flex;
-  justify-content:center;
-  align-items:center;
-  text-decoration:none;
-  border-radius:9px;
-  padding:8px 12px;
-  font-size:12px;
+  border-radius:9px;padding:7px 10px;font-size:11px;text-decoration:none;
+  border:1px solid var(--border);background:var(--surface2);color:var(--text)
 }
-.analyze-news{
-  background:var(--gold);
-  color:#101827;
-  border:0;
-  font-weight:bold;
-}
-.read-source{
-  background:var(--surface2);
-  color:var(--text);
-  border:1px solid var(--border);
-}
-.article-analysis{
-  margin-top:13px;
-}
-.result{overflow-wrap:anywhere}
-.analysis-box{
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:17px;
-  padding:18px;
-  margin-top:18px;
-}
-.analysis-heading{
-  color:var(--gold);
-  margin:0 0 12px;
-  font-size:18px;
-}
-.analysis-section{
-  padding:13px 0;
-  border-top:1px solid var(--border);
-}
-.analysis-section:first-child{border-top:0}
-.analysis-section h4{
-  margin:0 0 7px;
-  color:#e8d3a5;
-  font-size:14px;
-}
-.analysis-section p{
-  margin:5px 0;
-  color:#d5deea;
-  font-size:14px;
-}
-.analysis-section ul{
-  margin:7px 0;
-  padding-right:22px;
-  color:#d5deea;
-}
-.analysis-section li{margin:5px 0}
-.verdict{
-  border:1px solid var(--border);
-  border-radius:13px;
-  padding:14px;
-  background:var(--surface3);
-  margin:10px 0;
-}
-.verdict-label{
-  color:var(--gold);
-  font-weight:bold;
-}
-.source-item{
-  padding:10px 0;
-  border-bottom:1px solid var(--border);
-}
-.source-item:last-child{border-bottom:0}
-.source-item a{
-  display:block;
-  font-size:13px;
-  text-decoration:none;
-}
-.source-item small{color:var(--muted)}
-.chat-panel{
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:20px;
-  padding:18px;
-}
-.chat-intro{
-  text-align:center;
-  padding:10px 8px 20px;
-}
-.chat-intro .symbol{
-  display:inline-grid;
-  place-items:center;
-  width:54px;
-  height:54px;
-  border-radius:18px;
-  background:#d8b56e18;
-  color:var(--gold);
-  font-size:25px;
-}
-.chat-intro h2{margin:10px 0}
-.chat-intro p{font-size:13px;margin:5px 0}
-.prompt-chips{
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-  margin:10px 0 16px;
-}
-.prompt-chip{
-  background:var(--surface2);
-  border:1px solid var(--border);
-  color:#dce4ef;
-  padding:7px 11px;
-  border-radius:30px;
-  font-size:12px;
-}
-.prompt-chip:hover{border-color:var(--gold);color:var(--gold)}
-#analysisResult:empty{display:none}
-#analysisResult{margin-top:18px}
-.result pre{
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-  color:#dce4ef;
-  background:#091321;
-  border:1px solid var(--border);
-  padding:12px;
-  border-radius:10px;
-  direction:auto;
-  text-align:start;
-}
-details{
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:10px;
-  margin-top:12px;
-}
-summary{cursor:pointer;color:var(--gold)}
-footer{
-  margin-top:30px;
-  padding:28px 15px;
-  text-align:center;
-  border-top:1px solid var(--border);
-  color:var(--muted);
-  font-size:13px;
-}
-.small{font-size:12px}
-.loading-dot{
-  display:inline-block;
-  width:7px;
-  height:7px;
-  background:var(--gold);
-  border-radius:50%;
-  margin:0 3px;
-  animation:pulse 1s infinite alternate;
-}
-@keyframes pulse{to{opacity:.25;transform:translateY(-3px)}}
-@media(max-width:650px){
-  header{align-items:flex-start;flex-direction:column;padding:12px 15px}
-  nav{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:3px}
-  nav button{white-space:nowrap;font-size:12px;padding:7px 10px}
-  main{padding:18px 12px 35px}
-  .hero{padding:25px 18px}
-  .grid{grid-template-columns:1fr}
-  .chat-panel{padding:13px}
+.news-actions button{background:var(--gold);color:#101827;border:0}
+.empty{padding:22px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--border);border-radius:13px;grid-column:1/-1}
+.history-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px}
+.history-box input{width:100%;padding:12px;margin:8px 0 14px;background:#0a1524;color:white;border:1px solid var(--border);border-radius:10px}
+.primary{background:var(--gold);color:#101827;border:0;border-radius:10px;padding:10px 15px;font-weight:bold}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px;border-top:1px solid var(--border)}
+@media(max-width:600px){
+  header{padding:10px 13px}
+  .logo{font-size:20px}
+  .header-btn{font-size:11px;padding:7px 9px}
+  main{padding:12px 12px 140px}
+  .suggestions{grid-template-columns:1fr}
+  .chat-welcome{padding-top:55px}
+  .message-body{max-width:calc(100% - 40px)}
 }
 </style>
 </head>
 
 <body>
+<div class="app">
 
 <header>
-  <div class="logo">
-    تبيّن
-    <small>TABAYYUN AI</small>
+  <div class="logo">تبيّن<small>TABAYYUN AI</small></div>
+  <div class="header-actions">
+    <button class="header-btn" onclick="newChat()">＋ محادثة جديدة</button>
+    <button class="header-btn" onclick="showView('events')">الأخبار</button>
   </div>
-
-  <nav>
-    <button class="active" onclick="showView('home',this)">الرئيسية</button>
-    <button onclick="showView('events',this)">الأخبار</button>
-    <button onclick="showView('history',this)">ذاكرة التاريخ</button>
-    <button onclick="showView('analysis',this)">المحلل الذكي</button>
-  </nav>
 </header>
 
 <main>
+  <section id="analysis" class="view show">
+    <div id="chatWelcome" class="chat-welcome">
+      <div class="brand-symbol">✦</div>
+      <h1>مرحباً بك في تبيّن</h1>
+      <p>ما الخبر أو الموضوع الذي تريد فهمه اليوم؟</p>
 
-<section id="home" class="view show">
-
-  <div class="hero">
-    <div class="eyebrow">TABAYYUN INTELLIGENCE</div>
-    <h1>افهم الخبر.<br>اكتشف ما وراءه.</h1>
-    <p>
-      مساعدك الذكي لفهم الأخبار السياسية والاقتصادية،
-      والتحقق من الادعاءات ومقارنة الروايات بالمصادر.
-    </p>
-    <button class="primary" onclick="showView('analysis')">
-      ابدأ محادثة تحليلية
-    </button>
-  </div>
-
-  <div class="section">
-    <div class="section-head">
-      <h2>أبرز الأخبار</h2>
-      <button class="secondary" onclick="loadLatest()">تحديث</button>
-    </div>
-    <div id="homeEvents" class="grid">
-      <div class="empty">جارٍ تحميل الأخبار...</div>
-    </div>
-  </div>
-
-  <div class="section">
-    <div class="section-head">
-      <h2>ماذا يستطيع تبيّن أن يفعل؟</h2>
-    </div>
-    <div class="grid">
-      <div class="card">
-        <div class="meta">01 / VERIFY</div>
-        <h3>التحقق من الادعاءات</h3>
-        <p>فحص التصريحات ومقارنتها بالمعلومات والأدلة المتاحة.</p>
-      </div>
-      <div class="card">
-        <div class="meta">02 / ANALYZE</div>
-        <h3>التحليل السياسي</h3>
-        <p>فهم خلفيات الأحداث والأطراف والمواقف المعلنة.</p>
-      </div>
-      <div class="card">
-        <div class="meta">03 / ECONOMY</div>
-        <h3>التحليل الاقتصادي</h3>
-        <p>دراسة الآثار الاقتصادية والأسواق والمصالح.</p>
-      </div>
-      <div class="card">
-        <div class="meta">04 / SCENARIOS</div>
-        <h3>السيناريوهات</h3>
-        <p>استعراض الاحتمالات والمؤشرات والقيود.</p>
+      <div class="suggestions">
+        <button class="suggestion" onclick="setPrompt('حلّل آخر التطورات السياسية في ليبيا.')">
+          <strong>السياسة</strong>
+          حلّل آخر التطورات السياسية في ليبيا
+        </button>
+        <button class="suggestion" onclick="setPrompt('ما العوامل السياسية والاقتصادية التي تؤثر في أسعار النفط عالمياً؟')">
+          <strong>الاقتصاد</strong>
+          ما الذي يؤثر في أسعار النفط؟
+        </button>
+        <button class="suggestion" onclick="setPrompt('أريد التحقق من هذا التصريح وتحديد مصادره وأدلته.')">
+          <strong>التحقق</strong>
+          تحقق من تصريح أو ادعاء
+        </button>
+        <button class="suggestion" onclick="setPrompt('اشرح خلفيات هذا الحدث والأطراف المعنية والسيناريوهات المحتملة.')">
+          <strong>فهم الأحداث</strong>
+          اشرح خلفيات حدث سياسي
+        </button>
       </div>
     </div>
-  </div>
 
-</section>
+    <div id="chatMessages" aria-live="polite"></div>
+  </section>
 
-<section id="events" class="view">
-  <div class="hero">
-    <div class="eyebrow">GLOBAL NEWS MONITOR</div>
-    <h1>الأخبار والأحداث</h1>
-    <p>تابع التطورات من المصادر الإخبارية المتاحة.</p>
-  </div>
-
-  <div class="section">
-    <div class="section-head">
-      <h2>آخر الأخبار</h2>
-      <button class="secondary" onclick="loadLatest()">تحديث الأخبار</button>
+  <section id="events" class="view">
+    <div class="page-hero">
+      <h1>الأخبار</h1>
+      <p>آخر الأخبار من المصادر المتاحة لتبيّن.</p>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <strong>آخر الأخبار</strong>
+      <button class="header-btn" onclick="loadLatest()">تحديث</button>
     </div>
     <div id="eventsList" class="grid">
       <div class="empty">جارٍ تحميل الأخبار...</div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="history" class="view">
-  <div class="hero">
-    <div class="eyebrow">HISTORICAL MEMORY</div>
-    <h1>ذاكرة التاريخ</h1>
-    <p>ابحث عن حدث أو تاريخ أو دولة لفهم سياقه التاريخي.</p>
-  </div>
-
-  <div class="section card">
-    <label for="historyDate">التاريخ</label>
-    <input id="historyDate" type="date">
-
-    <label for="historySearch">موضوع البحث</label>
-    <input id="historySearch" placeholder="اسم الحدث أو الدولة أو الشخصية">
-
-    <button class="primary" onclick="searchHistory()">ابحث في الذاكرة</button>
-    <div id="historyResult" class="result section">
-      الأرشيف التاريخي غير مربوط بعد بقاعدة بيانات.
+  <section id="history" class="view">
+    <div class="page-hero">
+      <h1>ذاكرة التاريخ</h1>
+      <p>ابحث عن حدث أو تاريخ لفهم سياقه التاريخي.</p>
     </div>
-  </div>
-</section>
-
-<section id="analysis" class="view">
-  <div class="hero">
-    <div class="eyebrow">YOUR AI NEWS ANALYST</div>
-    <h1>اسأل تبيّن</h1>
-    <p>اكتب خبراً أو تصريحاً أو سؤالاً سياسياً واقتصادياً لبدء التحليل.</p>
-  </div>
-
-  <div class="section chat-panel">
-    <div class="chat-intro">
-      <div class="symbol">✦</div>
-      <h2>مرحباً بك في تبيّن</h2>
-      <p>ما الخبر الذي تريد فهمه اليوم؟</p>
-    </div>
-
-    <div class="prompt-chips">
-      <button class="prompt-chip" onclick="setPrompt('حلّل آخر التطورات السياسية في ليبيا.')">التطورات في ليبيا</button>
-      <button class="prompt-chip" onclick="setPrompt('حلّل هذا الخبر من الناحية الاقتصادية والسياسية.')">تحليل خبر</button>
-      <button class="prompt-chip" onclick="setPrompt('ما الأدلة التي يجب فحصها للتحقق من هذا الادعاء؟')">التحقق من ادعاء</button>
-    </div>
-
-    <label for="claim">اكتب الخبر أو سؤالك</label>
-    <textarea id="claim" placeholder="اكتب هنا الخبر أو التصريح أو السؤال الذي تريد تحليله..."></textarea>
-
-    <label for="sourceUrl">رابط المصدر (اختياري)</label>
-    <input id="sourceUrl" type="url" placeholder="https://example.com/news">
-
-    <button class="primary" id="analyzeButton" onclick="analyzeClaim()">
-      ✦ ابدأ التحليل
-    </button>
-
-    <div id="analysisResult" class="result" aria-live="polite"></div>
-  </div>
-
-  <div class="section">
-    <h2>منهجية تبيّن</h2>
-    <div class="grid">
-      <div class="card">
-        <h3>الأدلة المؤيدة</h3>
-        <p>ما المعلومات التي تدعم الادعاء؟</p>
-      </div>
-      <div class="card">
-        <h3>الأدلة المعارضة</h3>
-        <p>ما المعلومات التي تناقضه أو تضعفه؟</p>
-      </div>
-      <div class="card">
-        <h3>حدود المعرفة</h3>
-        <p>ما الذي لا يمكن تأكيده من المعلومات المتاحة؟</p>
+    <div class="history-box">
+      <label for="historyDate">التاريخ</label>
+      <input id="historyDate" type="date">
+      <label for="historySearch">موضوع البحث</label>
+      <input id="historySearch" placeholder="اسم الحدث أو الدولة أو الشخصية">
+      <button class="primary" onclick="searchHistory()">بحث</button>
+      <div id="historyResult" style="margin-top:15px;color:var(--muted)">
+        الأرشيف التاريخي غير مربوط حالياً بقاعدة بيانات.
       </div>
     </div>
-  </div>
-</section>
-
+  </section>
 </main>
 
-<footer>
-  <strong style="color:var(--gold)">TABAYYUN AI</strong>
-  <br>
-  لا تصدّق الخبر.. تحقّق من الدليل.
-  <br>
-  <span class="small">منصة للتحقق والتحليل السياسي والاقتصادي.</span>
-</footer>
+<div id="composerWrap" class="composer-wrap">
+  <div class="composer">
+    <div id="sourceArea">
+      <input id="sourceUrl" type="url" placeholder="رابط الخبر أو المصدر (اختياري)">
+    </div>
+    <div class="composer-box">
+      <textarea id="claim" rows="1" placeholder="اكتب رسالتك إلى تبيّن..." aria-label="اكتب رسالتك"></textarea>
+      <button id="sendButton" class="send-btn" onclick="analyzeClaim()" aria-label="إرسال">↑</button>
+    </div>
+    <div class="composer-note">
+      قد يخطئ تبيّن. تحقق دائماً من المصادر والأدلة الأصلية.
+      <button class="tool-btn" onclick="toggleSource()">إضافة رابط مصدر</button>
+    </div>
+  </div>
+</div>
+
+<footer>تبيّن TABAYYUN AI — لا تصدّق الخبر.. تحقّق من الدليل.</footer>
+</div>
 
 <script src="app.js" defer></script>
 </body>
