@@ -404,3 +404,26 @@ Object.assign(window, {
   add("manifest", "data:application/manifest+json," +
     encodeURIComponent(JSON.stringify(manifest)));
 })();
+
+/* ---------- زر المشاركة ---------- */
+(() => {
+  const box = document.querySelector(".header-actions");
+  if (!box) return;
+  const button = document.createElement("button");
+  button.className = "header-btn";
+  button.title = "مشاركة التطبيق";
+  button.setAttribute("aria-label", "مشاركة التطبيق");
+  button.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>';
+  button.onclick = async () => {
+    const url = new URL("./", location.href).href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "تبيّن", text: "جرّب تبيّن للتحقق من الأخبار", url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        alert("تم نسخ الرابط");
+      }
+    } catch {}
+  };
+  box.append(button);
+})();
