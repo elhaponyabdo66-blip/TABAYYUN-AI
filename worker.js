@@ -15,7 +15,7 @@
  GET /reports/:id  (يتطلب ربط D1 باسم DB)
 */
 
-const VERSION = "11.0.0";
+const VERSION = "12.0.0";
 const DEFAULT_MODEL = "gemini-3.1-flash-lite";
 const MAX_INPUT = 6000;
 const MAX_FEED = 2_500_000;
@@ -76,7 +76,11 @@ const normalize = v =>
 const tokens = v =>
   new Set(normalize(v).split(" ")
     .map(w => w.replace(/^(وال|بال|كال|فال|ال|لل)(?=.{3})/, ""))
+    .map(w => w.replace(/^و(?=.{4})/, "").replace(/(?<=.{3})(يه|يا|ي)$/, ""))
     .filter(w => w.length > 2));
+
+const matches = (q, words) => [...q].filter(a => [...words].some(b =>
+  a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a))))).length;
 
 function overlap(a, b) {
   if (!a.size || !b.size) return 0;
@@ -153,6 +157,15 @@ function googleNews(query, lang) {
   return rss(`https://news.google.com/rss/search?${p}`, "Google News");
 }
 
+async function bingNews(query, mkt) {
+  const p = new URLSearchParams({ q: query, format: "rss", mkt });
+  const xml = await fetchText(`https://www.bing.com/news/search?${p}`);
+  return parseFeed(xml.replace(/News:Source/g, "source"), "Bing News").map(x => {
+    const url = safeUrl(new URL(x.url).searchParams.get("url")) || x.url;
+    return { ...x, url, domain: new URL(url).hostname };
+  });
+}
+
 async function gdelt(query) {
   const p = new URLSearchParams({
     query, mode: "artlist", format: "json", maxrecords: "20", sort: "datedesc"
@@ -194,9 +207,10 @@ function rank(items, query, prefix, limit) {
   const scored = items.map(x => {
     const words = tokens(`${x.title} ${x.summary}`);
     const age = x.date ? (Date.now() - Date.parse(x.date)) / 864e5 : 365;
-    const relevance = overlap(q, words);
+    const hits = matches(q, words);
+    const relevance = hits >= Math.min(2, q.size) ? hits / q.size : 0;
     return { ...x, relevance, score: relevance + 0.2 / (1 + Math.max(age, 0) / 7) };
-  }).filter(x => !q.size || x.relevance > 0.1)
+  }).filter(x => !q.size || x.relevance > 0)
     .sort((a, b) => b.score - a.score);
 
   const kept = [], perPublisher = {};
@@ -272,10 +286,10 @@ async function gemini(env, task, data, schema, media) {
         generationConfig: {
           responseMimeType: "application/json",
           responseSchema: schema,
-          maxOutputTokens: 8192
+          maxOutputTokens: 16000
         }
       }),
-      signal: AbortSignal.timeout(60000)
+      signal: AbortSignal.timeout(90000)
     });
   if (!res.ok) {
     console.error("Gemini", res.status, (await res.text()).slice(0, 500));
@@ -352,10 +366,11 @@ function grounded(items, sources) {
 async function analyze(env, text, mode) {
   const plan = await gemini(env,
     "فكك المدخل إلى ادعاءات أو أسئلة ذرية قابلة للفحص (4 كحد أقصى). " +
-    "اكتب استعلامات بحث قصيرة (3-6 كلمات) بالعربية والإنجليزية، للأخبار وللسوابق التاريخية. " +
+    "kind: topic إن كان المدخل موضوعاً أو سؤالاً عاماً، و claim إن كان خبراً يُتحقق منه. " +
+    "اكتب استعلامات بحث قصيرة (2-4 كلمات، بأسماء الدول لا صفاتها) بالعربية والإنجليزية، للأخبار وللسوابق التاريخية. " +
     `تاريخ اليوم ${new Date().toISOString().slice(0, 10)}.`,
     { input: text },
-    obj({ claims: arr(S), newsAr: S, newsEn: S, historyAr: S, historyEn: S }));
+    obj({ kind: { type: "STRING", enum: ["topic", "claim"] }, claims: arr(S), newsAr: S, newsEn: S, historyAr: S, historyEn: S }));
 
   const claims = list(plan.claims).map(c => str(c, 400)).filter(Boolean).slice(0, 4);
   if (!claims.length) claims.push(text.slice(0, 400));
@@ -365,6 +380,8 @@ async function analyze(env, text, mode) {
       ["Google News AR", googleNews(plan.newsAr, "ar")],
       ["Google News EN", googleNews(plan.newsEn, "en")],
       ["GDELT", gdelt(plan.newsEn)],
+      ["Bing AR", bingNews(plan.newsAr, "ar-EG")],
+      ["Bing EN", bingNews(plan.newsEn, "en-US")],
       ["مصادر رسمية", googleNews(
         `${plan.newsEn} (site:un.org OR site:imf.org OR site:worldbank.org OR site:.gov)`, "en")],
       ...FEEDS.map(([name, url]) => [name, rss(url, name)])
@@ -391,6 +408,13 @@ async function analyze(env, text, mode) {
     return { verdict: "غير محسوم", claims: claims.map(c => ({ claim: c, ...judge([]), evidence: [] })),
       note: "لم تُسترجع مصادر ذات صلة. هذا لا يعني أن الادعاء خاطئ.", providers };
   }
+
+  // قراءة نص المقالات ذات الروابط المباشرة (روابط Google News تحويلية)
+  const readable = current.filter(s => !s.url.includes("news.google.com")).slice(0, 7);
+  await Promise.all(readable.map(async s => {
+    try { s.summary = (await readLink(s.url)).slice(0, 4000); s.fullText = true; }
+    catch {}
+  }));
 
   const report = await gemini(env,
     "لكل ادعاء استخرج أدلة من currentSources فقط: stance: supports أو contradicts، أو misleading_context (الواقعة حقيقية لكن " +
@@ -431,13 +455,41 @@ async function analyze(env, text, mode) {
     out.historical = grounded(report.historical, past);
     out.scenarios = grounded(report.scenarios, [...current, ...past]);
   }
+  if (mode !== "verify") {
+    out.article = await writeArticle(env, text, [...current, ...past]);
+  }
+  if (plan.kind === "topic") { delete out.verdict; delete out.claims; }
+  // لا نعيد نشر نصوص المقالات
+  for (const s of current) if (s.fullText) s.summary = s.summary.slice(0, 300);
   return {
     ...out,
+    kind: plan.kind,
     sources: { current, historical: past },
     audit: { rejectedEvidence: rejected, providers },
     method: "الأحكام محسوبة من اقتباسات موجودة فعلاً في العناوين والملخصات ومن عدد الناشرين. " +
       "وجود الاقتباس لا يضمن صحة تفسيره، فراجع الروابط. الأقسام التحليلية استنتاج آلي."
   };
+}
+
+async function writeArticle(env, topic, sources) {
+  try {
+    const a = await gemini(env,
+      "أنت محرر شؤون دولية في صحيفة رصينة. اكتب بالعربية تحليلاً معمقاً مترابطاً (900-1300 كلمة) " +
+      "من المصادر وحدها: عنوان، ومقدمة، ثم 5 أقسام بعناوين فرعية (آخر التطورات، الخلفية، " +
+      "المصالح ونقاط الخلاف، البعد الاقتصادي والإقليمي، ما المنتظر). اربط الأسباب بالنتائج، " +
+      "وميز الوقائع عن الاستنتاج، وضع تاريخ كل حدث. أعد الصياغة ولا تنسخ. " +
+      "لكل فقرة معرفات مصادرها. إن لم تكف المصادر لقسم فقل ذلك فيه ولا تملأ الفراغ.",
+      { topic, sources: sources.map(({ url, domain, ...s }) => s) },
+      obj({ headline: S, lede: S,
+        sections: arr(obj({ heading: S, paragraphs: arr(cited) })) }));
+    const sections = list(a.sections)
+      .map(s => ({ heading: s.heading, paragraphs: grounded(s.paragraphs, sources) }))
+      .filter(s => s.paragraphs.length);
+    return sections.length ? { headline: a.headline, lede: a.lede, sections } : null;
+  } catch (error) {
+    console.error("article", error);
+    return null;
+  }
 }
 
 async function latest() {
