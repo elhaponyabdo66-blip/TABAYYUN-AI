@@ -184,6 +184,17 @@ function renderAnalysis(data, target) {
   if (data.verdict) target.append(element("h3", "", "النتيجة: " + data.verdict));
   if (data.note) target.append(element("p", "", data.note));
 
+  const article = data.article;
+  if (article) {
+    target.append(element("h3", "", article.headline), element("p", "", article.lede));
+    article.sections.forEach(s => {
+      const node = element("section", "answer-section");
+      node.append(element("h4", "", s.heading), ...s.paragraphs.map(p =>
+        element("p", "", `${p.text} [${p.sourceIds.join("، ")}]`)));
+      target.append(node);
+    });
+  }
+
   section(target, "الادعاءات والأدلة", (data.claims || []).map(claimCard));
   section(target, "العوامل المفسرة", (data.drivers || []).map(d =>
     card(element("p", "", d.text), ids(d))));
@@ -197,6 +208,12 @@ function renderAnalysis(data, target) {
 
   sourceList(target, "المصادر الحالية التي فُحصت", data.sources?.current);
   sourceList(target, "المصادر التاريخية", data.sources?.historical);
+
+  const failed = (data.audit?.providers || []).filter(p => !p.ok || !p.count);
+  if (failed.length) {
+    target.append(element("p", "", "مزودون لم يعيدوا نتائج: " +
+      failed.map(p => p.provider).join("، ")));
+  }
 
   if (data.method) target.append(element("small", "", data.method));
 }
